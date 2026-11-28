@@ -1,5 +1,4 @@
 # Server-side source and deployment metadata must never be public assets.
-backend/**
 supabase/**
 src/**
 .github/**
