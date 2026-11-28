@@ -58,9 +58,9 @@ if(form) form.addEventListener('submit',async event=>{
     if(data.installUrl) window.location.href=data.installUrl;
   }catch(error){
     status.textContent=error.code==='SUPABASE_NOT_CONFIGURED'
-      ? 'Installation is unavailable because the deployed Cloudflare Worker is missing its Supabase configuration. Deploy the updated Worker settings and try again.'
-      : error.status===501
-        ? 'The Supabase connection is configured, but the store installation API has not yet been implemented in the deployed function.'
+      ? 'The Cloudflare Worker is missing its Supabase connection settings. Please contact support.'
+      : error.code==='SHOPIFY_NOT_CONFIGURED'
+        ? 'Shopify installation is not configured on the server yet. Please contact support.'
         : error.message+' You can try again or contact support.';
   }
 });
