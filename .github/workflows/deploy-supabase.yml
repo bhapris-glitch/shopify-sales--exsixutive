@@ -1,4 +1,4 @@
-name: Deploy Supabase API
+name: Deploy Supabase Edge Function
 
 on:
   push:
@@ -16,8 +16,7 @@ jobs:
       - uses: supabase/setup-cli@v1
         with:
           version: latest
-      - name: Deploy Edge Function
+      - name: Deploy API function
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
-          SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
-        run: supabase functions deploy api --project-ref "$SUPABASE_PROJECT_REF"
+        run: supabase functions deploy api --project-ref "${{ secrets.SUPABASE_PROJECT_REF }}" --no-verify-jwt
