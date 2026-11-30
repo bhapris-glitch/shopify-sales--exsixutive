@@ -8,7 +8,7 @@
 #lb-public-widget .lb-launcher-indicator{position:absolute;right:0;bottom:0;width:17px;height:17px;border:3px solid #fff;border-radius:50%;background:#39c86c}
 #lb-public-widget .lb-chat{position:fixed;right:24px;bottom:108px;z-index:2147483000;display:none;flex-direction:column;width:min(390px,calc(100vw - 32px));height:min(600px,calc(100dvh - 132px));min-height:360px;overflow:hidden;border:1px solid #dce7df;border-radius:22px;background:#fff;box-shadow:0 24px 75px #122a1e35;opacity:0;transform:translateY(10px) scale(.98)}
 #lb-public-widget .lb-chat.open{display:flex;animation:publicChatOpen .22s ease forwards}
-#lb-public-widget .lb-chat-header{display:flex;align-items:center;gap:11px;padding:17px 18px;background:linear-gradient(120deg,#174b32,#256b42);color:#fff}
+#lb-public-widget .lb-chat-header{display:flex;align-items:center;gap:11px;padding:17px 18px;background:#FA2A55;color:#fff}
 #lb-public-widget .lb-avatar{display:grid;place-items:center;flex:none;width:42px;height:42px;overflow:hidden;border:2px solid #ffffffb8;border-radius:50%;background:#57c878}
 #lb-public-widget .lb-avatar img{width:100%;height:100%;object-fit:cover;object-position:center 28%}
 #lb-public-widget .lb-heading{flex:1;min-width:0;line-height:1.25}
@@ -30,8 +30,8 @@
 #lb-public-widget .lb-chat-form input{min-width:0;flex:1;height:44px;padding:0 14px;border:1px solid #dce5de;border-radius:13px;background:#f9fbf9;color:var(--chat-ink);font:inherit;font-size:13px;outline:none}
 #lb-public-widget .lb-chat-form input:focus{border-color:#76bd89;box-shadow:0 0 0 3px #57c87822}
 #lb-public-widget .lb-chat-form input::placeholder{color:#89968d}
-#lb-public-widget .lb-chat-form button{display:grid;place-items:center;flex:none;width:43px;height:43px;border:0;border-radius:13px;background:#216b3d;color:#fff;font-size:18px;cursor:pointer;transition:background .15s ease,transform .15s ease}
-#lb-public-widget .lb-chat-form button:hover{background:#174b32;transform:translateY(-1px)}
+#lb-public-widget .lb-chat-form button{display:grid;place-items:center;flex:none;width:43px;height:43px;border:0;border-radius:50%;background:#FA2A55!important;color:#fff!important;font-size:18px;cursor:pointer;transition:background .15s ease,transform .15s ease}
+#lb-public-widget .lb-chat-form button:hover{background:#e51f49!important;transform:translateY(-1px)}
 #lb-public-widget .lb-chat-form button:disabled{opacity:.6;cursor:wait;transform:none}
 #lb-public-widget .lb-chat-footnote{padding:0 15px 11px;background:#fff;color:#849188;font-size:10px;text-align:center}
 #lb-public-widget .lb-sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
