@@ -17,16 +17,15 @@
       <h1>Subprocessor &amp; Third-Party Services Disclosure</h1>
       <p class="legal-updated"><strong>Last updated: September 29, 2026</strong></p>
       <p>This notice identifies third-party services and service categories that may support zavoka AI. The exact providers enabled depend on the deployed configuration and features used. It should be read with the <a href="privacy.html">Privacy Policy</a> and <a href="dpa.html">Data Processing Agreement</a>.</p>
-
-      <h2>Providers and purposes</h2>
+      
+         <h2>Providers and purposes</h2>
       <ul>
         <li><strong>Shopify:</strong> store authorization, product/catalog data, checkout, orders, fulfillment, and app functions requested by the merchant. Shopify is an independent platform and may separately process information under its own terms.</li>
         <li><strong>OpenAI:</strong> AI model processing of conversation prompts and relevant store context when AI features are enabled and configured with OpenAI credentials.</li>
         <li><strong>Stripe:</strong> subscription checkout, payment processing, and billing events when Stripe is configured. Payment card information is collected and processed by Stripe rather than stored by zavoka.</li>
         <li><strong>Resend:</strong> email delivery for service messages and merchant-enabled cart-recovery messages when configured. Cart recovery is subject to Shopify consent signals and merchant settings.</li>
-        <li><strong>MongoDB:</strong> database storage for merchant, catalog, conversation, checkout, order, analytics, and service records, depending on enabled features.</li>
-        <li><strong>Google Cloud (Cloud Run):</strong> backend application hosting and runtime infrastructure. Requests and operational data needed to run, secure, and troubleshoot the API may be processed by Google Cloud. The deployed Cloud Run region and logging configuration determine relevant processing locations and retention; confirm these in the production project.</li>
-        <li><strong>Website hosting and content delivery:</strong> the public website hosting provider is configured separately from the Cloud Run API and may receive request and technical data needed to deliver the site.</li>
+        <li><strong>Supabase:</strong> Edge Function hosting and database services for the current Shopify installation flow. Supabase may process request data and operational information needed to run and secure those services.</li>
+        <li><strong>Cloudflare:</strong> hosting and content delivery for the public website through Cloudflare Workers. Cloudflare may process request and technical data needed to deliver and secure the site.</li>
         <li><strong>Google Fonts:</strong> the website stylesheet requests font resources from Google Fonts, which may receive technical connection information such as IP address and browser request data.</li>
         <li><strong>ExchangeRate-API:</strong> the website may request current currency-conversion rates from its public API endpoint. The provider may receive technical request information such as IP address and browser/network data; currency conversion is indicative and does not determine Stripe’s billing currency.</li>
       </ul>
