@@ -493,7 +493,7 @@ button:not(.menu-toggle):not(.login-close):not(.checkout-close):not(.lb-close):n
 .seo-promo-description{margin:0 0 24px;color:#555d56;font-size:16px}
 .seo-promo-art{position:relative;justify-self:center;width:min(100%,460px);min-height:225px;padding:22px 22px;border:1px solid #dce8d7;border-radius:24px;background:radial-gradient(ellipse at 85% 15%,#d9f5bd 0,transparent 45%),#fff;box-shadow:0 24px 60px #365b2418;transform:rotate(1.5deg)}
 .seo-search-bar{display:flex;align-items:center;gap:12px;height:44px;padding:0 13px;border:1px solid #e0e5df;border-radius:999px;color:#969c97;font-size:11px;box-shadow:0 4px 12px #00000008}
-.seo-google-logo,.seo-google-wordmark{display:inline-flex;align-items:baseline;flex:none;font-family:Arial,'Open Sans',sans-serif;font-weight:700;letter-spacing:-.08em;line-height:1;white-space:nowrap;user-select:none}.seo-google-logo{font-size:20px}.seo-google-wordmark{font-size:.78em;vertical-align:baseline;margin:0 .035em;letter-spacing:-.09em}.seo-google-logo .g-blue,.seo-google-wordmark .g-blue{color:#4285f4}.seo-google-logo .g-red,.seo-google-wordmark .g-red{color:#ea4335}.seo-google-logo .g-yellow,.seo-google-wordmark .g-yellow{color:#fbbc05}.seo-google-logo .g-green,.seo-google-wordmark .g-green{color:#34a853}.seo-google-logo .tilt-e,.seo-google-wordmark .tilt-e{display:inline-block;transform:rotate(-10deg) translate(-1px,-1px)}
+.seo-google-logo,.seo-google-wordmark{display:inline-flex;align-items:baseline;flex:none;font-family:Arial,'Open Sans',sans-serif;font-style:normal;font-weight:700;letter-spacing:-.08em;line-height:1;white-space:nowrap;user-select:none}.seo-google-logo{font-size:20px}.seo-google-wordmark{font-size:.78em;vertical-align:baseline;margin:0 .035em;letter-spacing:-.09em}.seo-google-logo .g-blue,.seo-google-wordmark .g-blue{color:#4285f4}.seo-google-logo .g-red,.seo-google-wordmark .g-red{color:#ea4335}.seo-google-logo .g-yellow,.seo-google-wordmark .g-yellow{color:#fbbc05}.seo-google-logo .g-green,.seo-google-wordmark .g-green{color:#34a853}.seo-google-logo .tilt-e,.seo-google-wordmark .tilt-e{display:inline-block;transform:none;font-style:normal}
 .seo-search-icon{width:13px;height:13px;border:2px solid #969c97;border-radius:50%;position:relative}
 .seo-search-icon:after{content:'';position:absolute;width:6px;height:2px;right:-5px;bottom:-3px;background:#969c97;transform:rotate(45deg);border-radius:2px}
 .seo-search-submit{display:grid;place-items:center;width:28px;height:28px;margin-left:auto;border-radius:50%;background:#e6f6d9;color:#438b37;font-size:19px}
@@ -552,3 +552,4 @@ button:not(.menu-toggle):not(.login-close):not(.checkout-close):not(.lb-close):n
   position:relative;
   top:.14em;
 }
+.seo-google-g path{fill:#4285F4}
