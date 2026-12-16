@@ -520,8 +520,35 @@ button:not(.menu-toggle):not(.login-close):not(.checkout-close):not(.lb-close):n
 
 /* Zavoka wordmark: Times Roman italic with a slightly bold weight. */
 .brand,.install-brand-red,.admin-brand,
-.brand .logo-final-a,.install-brand-red .logo-final-a,.admin-brand .logo-final-a{
+  .brand .logo-final-a,.install-brand-red .logo-final-a,.admin-brand .logo-final-a{
   font-family:"Times New Roman",Times,serif;
   font-style:italic;
   font-weight:600;
+}
+
+/* SEO promo button: silver finish, scoped so other buttons keep their styling. */
+.seo-promo .seo-promo-copy > .button{
+  background:linear-gradient(110deg,#f4f5f6 0%,#d5d8dc 48%,#b8bec4 100%)!important;
+  border-color:#aeb4ba!important;
+  color:#202326!important;
+}
+.seo-promo .seo-promo-copy > .button:hover{
+  background:linear-gradient(110deg,#fff 0%,#e5e7e9 48%,#c9cdd1 100%)!important;
+  border-color:#969da4!important;
+  color:#111!important;
+}
+
+/* Keep Google's multicolor letters and bold weight with a Google Sans-first stack. */
+.seo-google-logo,.seo-google-wordmark{
+  font-family:"Google Sans","Product Sans",Arial,sans-serif;
+  font-weight:700;
+}
+.seo-google-g{
+  display:inline-block;
+  width:.98em;
+  height:.98em;
+  flex:none;
+  align-self:baseline;
+  position:relative;
+  top:.14em;
 }
