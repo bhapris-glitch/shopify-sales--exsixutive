@@ -518,3 +518,10 @@ button:not(.menu-toggle):not(.login-close):not(.checkout-close):not(.lb-close):n
 .seo-google-wordmark{font-size:.95em;gap:.045em;letter-spacing:0;margin:0 .06em}
 .seo-google-logo{font-size:24px;gap:.5px;letter-spacing:0}
 
+/* Zavoka wordmark: Times Roman italic with a slightly bold weight. */
+.brand,.install-brand-red,.admin-brand,
+.brand .logo-final-a,.install-brand-red .logo-final-a,.admin-brand .logo-final-a{
+  font-family:"Times New Roman",Times,serif;
+  font-style:italic;
+  font-weight:600;
+}
