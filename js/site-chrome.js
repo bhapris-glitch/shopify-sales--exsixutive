@@ -16,9 +16,8 @@
             <div class="nav-product-dropdown">
               <button class="nav-product-trigger" type="button" aria-haspopup="true" aria-expanded="false">Products <span class="nav-product-chevron" aria-hidden="true">▾</span></button>
               <div class="nav-product-menu" hidden>
-                                 <a href="#" aria-label="SEO Rank"><svg class="seo-rank-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h5v-5h5v-5h5V5h3M17 5h4v4"/></svg><span>SEO Rank</span></a>
-                 <a href="https://mdtopdfdocx.vercel.app/" target="_blank" rel="noopener noreferrer">Md to PDF &amp; Doc</a>
-
+                <a href="https://rankcraft.zavoka.com" aria-label="RankCraft - SEO" target="_blank" rel="noopener noreferrer"><svg class="seo-rank-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h5v-5h5v-5h5V5h3M17 5h4v4"/></svg><span>RankCraft - SEO</span></a>
+                <a href="https://mdtopdfdocx.vercel.app/" target="_blank" rel="noopener noreferrer"><span>.md to PDF &amp; Docs</span></a>
               </div>
             </div>
             <a href="pricing.html"${active(['pricing.html'])}>Pricing</a>
@@ -87,8 +86,7 @@
           <p>A more personal way for Shopify stores to welcome, guide, and convert every visitor.</p>
         </div>
         <div class="footer-links-group">
-                     <div class="footer-column"><h3>Products</h3><a href="#" target="_blank" rel="noopener noreferrer">SEO Rank</a><a href="https://mdtopdfdocx.vercel.app/" target="_blank" rel="noopener noreferrer">Md to PDF &amp; Doc</a></div>
-
+                     <div class="footer-column"><h3>Products</h3><a href="https://rankcraft.zavoka.com" target="_blank" rel="noopener noreferrer">RankCraft - SEO</a><a href="https://mdtopdfdocx.vercel.app/" target="_blank" rel="noopener noreferrer">.md to PDF &amp; Docs</a></div>
           <div class="footer-column"><h3>Explore</h3><a href="index.html#features">How it works</a><a href="pricing.html">Pricing</a><a href="enterprise.html">Enterprise</a><a href="index.html#install">Install app</a></div>
           <div class="footer-column"><h3>Company</h3><a href="about.html">Our story</a><a href="contact.html">Contact us</a><a href="index.html#merchant-login">Merchant login</a><a href="index.html#install">Get started</a></div>
           <div class="footer-column"><h3>Legal</h3><a href="terms.html">Terms &amp; conditions</a><a href="privacy.html">Privacy policy</a><a href="refunds.html">Refund &amp; cancellation</a><a href="dpa.html">Data processing agreement</a><a href="subprocessors.html">Subprocessors &amp; third parties</a><a href="cookies.html">Cookie policy</a><button class="cookie-settings-trigger" type="button">Cookie settings</button></div>
