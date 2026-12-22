@@ -25,11 +25,11 @@ let selectedPlan=new URLSearchParams(window.location.search).get('plan')||'';
 const configurePlan=plan=>{
   selectedPlan=plan||'';
   const shopInput=document.getElementById('shopUrl');
-  if(shopInput) shopInput.required=!selectedPlan;
+  if(shopInput) shopInput.required=true;
   const title=document.querySelector('#installForm h3');
   const status=document.getElementById('installStatus');
-  if(title&&selectedPlan) title.textContent=`Subscribe to ${selectedPlan[0].toUpperCase()+selectedPlan.slice(1)} with Stripe`;
-  if(status&&selectedPlan) status.textContent='You’ll continue securely to Stripe Checkout.';
+  if(title&&selectedPlan) title.textContent=`Subscribe to ${selectedPlan[0].toUpperCase()+selectedPlan.slice(1)} with Paddle`;
+  if(status&&selectedPlan) status.textContent='You’ll continue securely to Paddle Checkout.';
 };
 configurePlan(selectedPlan);
 document.querySelectorAll('.subscribe-button').forEach(button=>button.addEventListener('click',()=>configurePlan(button.dataset.plan)));
@@ -40,17 +40,17 @@ if(form) form.addEventListener('submit',async event=>{
   const status=document.getElementById('installStatus');
   const shop=document.getElementById('shopUrl').value.trim();
   const email=document.getElementById('workEmail')?.value.trim()||'';
-  status.textContent=selectedPlan?'Opening secure Stripe Checkout…':'Preparing your secure installation…';
+  status.textContent=selectedPlan?'Opening secure Paddle Checkout…':'Preparing your secure installation…';
   try{
     const endpoint=selectedPlan?'/api/checkout':'/api/install';
-    const body=selectedPlan?{plan:selectedPlan,email,merchantId:localStorage.getItem('lbMerchantId')||''}:{shop,email};
+    const body=selectedPlan?{plan:selectedPlan,shop,email,merchantId:localStorage.getItem('lbMerchantId')||''}:{shop,email};
     const response=await fetch(`${API_BASE}${endpoint}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
     const data=await response.json().catch(()=>({}));
     if(!response.ok){const error=new Error(data.error||`Unable to continue (HTTP ${response.status})`);error.code=data.code;error.status=response.status;throw error;}
     if(data.merchantId) localStorage.setItem('lbMerchantId',data.merchantId);
     if(data.session) localStorage.setItem('lbMerchantSession',data.session);
     if(selectedPlan){
-      if(!data.url) throw new Error('Stripe Checkout URL was not returned. Check the API and Stripe price configuration.');
+      if(!data.url) throw new Error('Paddle Checkout URL was not returned. Check the API and Paddle price configuration.');
       window.location.assign(data.url);
       return;
     }
