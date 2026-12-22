@@ -553,3 +553,17 @@ button:not(.menu-toggle):not(.login-close):not(.checkout-close):not(.lb-close):n
   top:.14em;
 }
 .seo-google-g path{fill:#4285F4}
+
+/* Keep the installation form inside the viewport on narrow screens. */
+@media(max-width:800px){
+  .install-section{overflow-x:hidden}
+  .install-grid{grid-template-columns:minmax(0,1fr);width:min(100% - 28px,600px);min-width:0;gap:32px}
+  .install-grid>div,.install-grid>.install-card{min-width:0;max-width:100%}
+  .install-card input{width:100%;min-width:0;max-width:100%}
+  .install-card .trial-benefits span{white-space:normal}
+}
+
+/* Add a little extra breathing room to the missed-sales copy on mobile. */
+@media(max-width:800px){
+  .pain-copy{padding-left:8px}
+}
