@@ -92,7 +92,7 @@
           <div class="footer-column"><h3>Explore</h3><a href="index.html#features">How it works</a><a href="pricing.html">Pricing</a><a href="enterprise.html">Enterprise</a><a href="index.html#install">Install app</a></div>
                      <div class="footer-column"><h3>Company</h3><a href="about.html">Our story</a><a href="contact.html">Contact us</a><a href="index.html#merchant-login">Merchant login</a><a href="index.html#install">Get started</a>${isLegalPage ? '<address class="legal-footer-address">Address: Zavoka AI<br>69, BHS Allapur<br>Prayagraj, Uttar Pradesh,<br>India - 211006<br>Contact: <a href="mailto:support@zavoka.com">support@zavoka.com</a></address>' : ''}</div>
 
-          <div class="footer-column"><h3>Legal</h3><a href="terms.html">Terms &amp; conditions</a><a href="privacy.html">Privacy policy</a><a href="refunds.html">Refund &amp; cancellation</a><a href="dpa.html">Data processing agreement</a><a href="subprocessors.html">Subprocessors &amp; third parties</a><a href="cookies.html">Cookie policy</a><button class="cookie-settings-trigger" type="button">Cookie settings</button></div>
+          <div class="footer-column"><h3>Legal</h3><a href="terms.html">Terms &amp; conditions</a><a href="privacy.html">Privacy policy</a><a href="refunds.html">Refund &amp; cancellation</a><a href="subprocessors.html">Subprocessors &amp; third parties</a><a href="cookies.html">Cookie policy</a><button class="cookie-settings-trigger" type="button">Cookie settings</button></div>
         </div>
       </div>
       <div class="container footer-tagline">Made for Shopify merchants who care about their customers.</div>
