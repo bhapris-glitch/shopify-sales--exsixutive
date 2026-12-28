@@ -287,7 +287,10 @@ const merchantSettings = async (request: Request, env: Record<string, string>, u
     }
     if (request.method !== "PUT") return json({ error: "Method not allowed." }, 405);
     const body = await request.json();
-    const settings = Object.fromEntries(["agentName", "agentPic", "storeName", "primaryColor", "chatBackground", "accentColor", "widgetPosition", "themeColor", "behavior", "welcomeMessage", "businessInfo", "shippingPolicy", "returnPolicy", "faq", "discountRules", "recommendedProductIds"].map((key) => [key, String(body[key] || "").slice(0, key === "agentPic" ? 1_500_000 : 20_000)]));
+    const settings = Object.fromEntries(["agentName", "agentPic", "storeName", "primaryColor", "chatBackground", "accentColor", "widgetPosition", "themeColor", "behavior", "welcomeMessage", "businessInfo", "shippingPolicy", "returnPolicy", "faq", "discountRules", "recommendedProductIds", "whatsappNumber"].map((key) => [key, String(body[key] || "").slice(0, key === "agentPic" ? 1_500_000 : 20_000)]));
+    const whatsappNumber = settings.whatsappNumber.trim();
+    if (whatsappNumber && !/^\+?[1-9]\d{7,14}$/.test(whatsappNumber.replace(/[\s().-]/g, ""))) return json({ error: "Enter a valid WhatsApp number with country code." }, 400);
+    settings.whatsappNumber = whatsappNumber.replace(/[\s().-]/g, "");
     if (!settings.agentName.trim() || !settings.storeName.trim()) return json({ error: "Agent name and store name are required." }, 400);
     if (settings.widgetPosition && !["bottom-left", "bottom-right"].includes(settings.widgetPosition)) return json({ error: "Choose a valid widget position." }, 400);
     const filters = new URLSearchParams({ id: `eq.${merchant.id}` });
@@ -340,8 +343,31 @@ const emptyDashboard = () => json({ metrics: { conversations: 0, recommendedProd
 const merchantOverview = async (request: Request, env: Record<string, string>, url: URL) => {
   const auth = await getDashboardMerchant(request, env, url);
   if (auth.error) return auth.error;
-  return json({ metrics: { conversations: 0, recommendations: 0, productClicks: 0, checkoutStarts: 0, attributedPurchases: 0, attributedRevenue: 0, leads: 0, conversionRate: "0%", currency: "USD" }, products: [], conversations: [], leads: [] });
+  const filters = new URLSearchParams({ select: "id,conversation_id,visitor_id,transcript,created_at", merchant_id: `eq.${auth.merchant!.id}`, order: "created_at.desc", limit: "50" });
+  const records = await dbRequest(env, `merchant_handoffs?${filters.toString()}`) || [];
+  const handoffs = records.map((record: Record<string, unknown>) => ({ id: record.id, conversationId: record.conversation_id, visitorId: record.visitor_id, transcript: record.transcript, createdAt: record.created_at }));
+  return json({ metrics: { conversations: 0, recommendations: 0, productClicks: 0, checkoutStarts: 0, attributedPurchases: 0, attributedRevenue: 0, leads: 0, conversionRate: "0%", currency: "USD" }, products: [], conversations: [], leads: [], handoffs });
 };
+const storefrontHandoff = async (request: Request, env: Record<string, string>) => {
+  let body: Record<string, unknown>;
+  try { body = await request.json(); } catch { return json({ error: "Send a valid chat handoff." }, 400); }
+  const shop = normalizeShop(body.shop);
+  const conversationId = String(body.conversationId || "").slice(0, 120);
+  const visitorId = String(body.visitorId || "").slice(0, 120);
+  const transcript = String(body.transcript || "").trim().slice(-5000);
+  if (!shop || !conversationId || !visitorId || !transcript) return json({ error: "A store and chat transcript are required." }, 400);
+  try {
+    const filters = new URLSearchParams({ select: "id", shop: `eq.${shop}` });
+    const [merchant] = await dbRequest(env, `merchants?${filters.toString()}`) || [];
+    if (!merchant?.id) return json({ error: "This store could not receive the handoff." }, 404);
+    await dbRequest(env, "merchant_handoffs", { method: "POST", prefer: "return=minimal", body: { merchant_id: merchant.id, shop, conversation_id: conversationId, visitor_id: visitorId, transcript } });
+    return json({ success: true }, 201);
+  } catch (error) {
+    console.error("Storefront handoff failed:", error instanceof Error ? error.message : error);
+    return json({ error: "Unable to save this chat handoff." }, 500);
+  }
+};
+
 const merchantEventMetrics = async (request: Request, env: Record<string, string>, url: URL) => {
   const auth = await getDashboardMerchant(request, env, url);
   if (auth.error) return auth.error;
@@ -584,6 +610,7 @@ Deno.serve(async (request) => {
   }
   if (request.method === "POST" && route === "/install") return await install(request, env);
   if (request.method === "POST" && route === "/checkout") return await paddleCheckout(request, env);
+  if (request.method === "POST" && route === "/storefront/handoff") return await storefrontHandoff(request, env);
   if (request.method === "POST" && route === "/paddle/webhook") return await paddleWebhook(request, env);
   if (request.method === "GET" && route === "/shopify/callback") return await shopifyCallback(request, env);
   if (route === "/merchant/billing" && request.method === "GET") return await billingDetails(request, env, url);
