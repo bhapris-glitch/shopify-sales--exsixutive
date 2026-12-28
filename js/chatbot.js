@@ -21,6 +21,8 @@
   const sendButton=form.querySelector('button');
   const leadForm=root.querySelector('.lb-lead-form');
   let currency='USD';
+  let whatsappNumber='';
+  let handoffSaved=false;
   let activeDiscountCode='';
   let settingsApplied=false;
   let locked=false;
@@ -80,6 +82,7 @@
     if(!data||settingsApplied)return;
     settingsApplied=true;
     const s=data.settings||{};
+    whatsappNumber=String(s.whatsappNumber||'').replace(/\D/g,'');
     if(s.agentName&&s.storeName)root.querySelector('#lbTitle').textContent=`${s.agentName} · ${s.storeName}`;
     if(s.welcomeMessage)root.querySelector('#lbWelcome').textContent=s.welcomeMessage;
     const color=s.primaryColor||s.themeColor;
@@ -96,7 +99,26 @@
     input.placeholder=value?'Chat is unavailable — please contact the store.':'Ask about products…';
   };
   const showNotice=text=>{if(!text||notice===text)return;notice=text;addMessage(text)};
-  const openHandoff=()=>{leadForm.hidden=false;leadForm.scrollIntoView({block:'nearest',behavior:'smooth'});leadForm.querySelector('[name="email"]').focus();addMessage('I can’t connect a live agent inside this chat, but you can request a personal follow-up from the store here. Your details are only sent if you submit the form and agree to be contacted.')};
+  const openHandoff=()=>{
+    const transcript=[...messages.querySelectorAll('.lb-user,.lb-assistant')].map(line=>`${line.classList.contains('lb-user')?'Shopper':'Assistant'}: ${line.textContent}`).join('\n').slice(-5000);
+    if(!handoffSaved){
+      handoffSaved=true;
+      fetch(`${API}/api/storefront/handoff`,{method:'POST',keepalive:true,headers:{'Content-Type':'application/json'},body:JSON.stringify({shop:store,visitorId,conversationId,transcript})})
+        .then(response=>{if(!response.ok)throw new Error('Unable to save handoff');addMessage('Your chat has been shared with the store team in their merchant dashboard.')})
+        .catch(()=>{handoffSaved=false;addMessage('I could not save this chat to the merchant dashboard. You can still contact the store using the options below.')});
+    }
+    if(whatsappNumber){
+      messages.querySelector('.lb-whatsapp-handoff')?.remove();
+      const link=document.createElement('a');
+      link.className='lb-whatsapp-handoff';
+      link.href=`https://wa.me/${whatsappNumber.replace(/\D/g,'')}?text=${encodeURIComponent(`Hi, I’d like to talk with someone from the store.\\n\\nChat context:\\n${transcript}`)}`;
+      link.target='_blank';link.rel='noopener noreferrer';link.textContent='Continue this chat on WhatsApp →';
+      messages.append(link);scroll();
+      addMessage('I’ll connect you with the store on WhatsApp. Your recent chat will be included so you can continue the conversation.');
+      return;
+    }
+    leadForm.hidden=false;leadForm.scrollIntoView({block:'nearest',behavior:'smooth'});leadForm.querySelector('[name="email"]').focus();addMessage('I’ve shared your chat with the store team. You can also request a personal follow-up below; your contact details are sent only if you submit the form and agree to be contacted.')
+  };
   root.querySelector('.lb-quick-replies').addEventListener('click',event=>{const button=event.target.closest('button');if(!button)return;if(button.dataset.handoff){openHandoff();return}input.value=button.dataset.prompt||'';input.dataset.guidedDiscovery=button.dataset.guided||'';form.requestSubmit()});
   const showOrderHelp=()=>{
     addMessage('I can’t access private order records in this chat. For secure tracking, use the order-status link in your Shopify confirmation or shipping email, or sign in to your store account.');
