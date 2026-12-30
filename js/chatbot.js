@@ -53,35 +53,53 @@
   const formatPrice=value=>{try{return new Intl.NumberFormat(undefined,{style:'currency',currency}).format(Number(value))}catch{return String(value)}};
   const sendEvent=(type,productId='')=>fetch(`${API}${type==='add_to_cart'?'/api/storefront/add-to-cart-event':'/api/storefront/event'}`,{method:'POST',keepalive:true,headers:{'Content-Type':'application/json'},body:JSON.stringify({shop:store,type,visitorId,conversationId,productId})}).catch(()=>{});
   const setCartAttribution=()=>fetch(`${location.origin}/cart/update.js`,{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({attributes:{layboka_visitor_id:visitorId,layboka_conversation_id:conversationId}})}).catch(()=>{});
-    const makeCards=(products,label='',kind='match')=>{
-     if(!products?.length)return;
-     const section=document.createElement('section');section.className=`lb-product-section lb-product-section-${kind}`;
-     if(label){const heading=document.createElement('p');heading.className='lb-product-heading';heading.textContent=label;section.append(heading)}
-     const note=document.createElement('p');note.className='lb-recommendation-note';note.textContent=kind==='upsell'?'A higher-value option to compare, selected from this store’s available catalog.':kind==='cross-sell'?'A complementary pick matched to the products you’re viewing or have in your cart.':'Selected from this store’s available catalog for your request.';section.append(note);
-     const grid=document.createElement('div');grid.className='lb-product-grid';
-     products.slice(0,3).forEach(product=>{
-       const variants=product.variants||[];
-       if(!variants.length)return;
-       let selected=variants.find(variant=>variant.available!==false)||variants[0];
-       const card=document.createElement('article');card.className='lb-product-card';
-       if(product.image){const image=document.createElement('img');image.src=product.image;image.alt=product.title||'Recommended product';image.loading='lazy';card.append(image)}else{const placeholder=document.createElement('div');placeholder.className='lb-product-image-placeholder';placeholder.textContent='✦';placeholder.setAttribute('aria-hidden','true');card.append(placeholder)}
-       const info=document.createElement('div');info.className='lb-product-info';
-       const badge=document.createElement('span');badge.className=`lb-product-badge lb-product-badge-${kind}`;badge.textContent=kind==='upsell'?'Upgrade pick':kind==='cross-sell'?'Pairs well':'Recommended';info.append(badge);
-       const title=document.createElement('strong');title.textContent=product.title;info.append(title);
-       const detail=document.createElement('small');detail.className='lb-product-price';
-       const liveCheckTime=product.liveCheckedAt?new Date(product.liveCheckedAt).toLocaleTimeString():'';
-       const updateVariantStatus=()=>{detail.textContent=`${formatPrice(selected.price)} · ${selected.available===false?'Currently unavailable':'In stock'}${liveCheckTime?` · Live checked ${liveCheckTime}`:''}${product.liveCheckFailed?' · Live check unavailable':''}`};
-       updateVariantStatus();info.append(detail);card.append(info);
-       const description=String(product.description||'').trim();if(description){const summary=document.createElement('p');summary.className='lb-product-description';summary.textContent=description.length>130?`${description.slice(0,127)}…`:description;card.append(summary)}
-       const actions=document.createElement('div');actions.className='lb-product-actions';
-       const view=document.createElement('a');view.href=product.productUrl||'#';view.target='_blank';view.rel='noopener noreferrer';view.textContent='Details';view.addEventListener('click',()=>sendEvent('product_click',product.productId));actions.append(view);
-       const add=document.createElement('button');add.type='button';add.className='lb-product-add';add.textContent='Add to cart';add.disabled=selected.available===false;add.addEventListener('click',async()=>{add.disabled=true;add.textContent='Adding…';try{await setCartAttribution();const response=await fetch(`${location.origin}/cart/add.js`,{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({items:[{id:Number(selected.id),quantity:1}]})});if(!response.ok)throw new Error('Unable to add this item to your cart.');sendEvent('add_to_cart',product.productId);add.textContent='Added ✓';addMessage(`${product.title} was added to your cart.`)}catch(error){add.disabled=false;add.textContent='Try adding again';addMessage(error.message)}});actions.append(add);
-       const buy=document.createElement('button');buy.type='button';buy.className='lb-product-buy';buy.textContent='Buy now →';buy.disabled=selected.available===false;buy.addEventListener('click',async()=>{buy.disabled=true;buy.textContent='Opening…';try{const response=await fetch(`${API}/api/storefront/checkout`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({shop:store,visitorId,conversationId,discountCode:activeDiscountCode,items:[{variantId:selected.id,quantity:1}]})});const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||'Unable to start checkout.');location.assign(data.checkoutUrl)}catch(error){buy.disabled=false;buy.textContent='Try checkout again';addMessage(error.message)}});actions.append(buy);card.append(actions);
-       if(variants.length>1){const select=document.createElement('select');select.className='lb-product-variant';select.setAttribute('aria-label',`Choose a variant of ${product.title}`);variants.forEach((variant,index)=>{const option=document.createElement('option');option.value=String(index);option.textContent=`${variant.title} · ${formatPrice(variant.price)} · ${variant.available===false?'Unavailable':'Available'}`;select.append(option)});select.value=String(variants.indexOf(selected));select.addEventListener('change',()=>{selected=variants[Number(select.value)]||variants[0];updateVariantStatus();add.disabled=selected.available===false;buy.disabled=selected.available===false});card.insertBefore(select,actions)}
-       grid.append(card);
-     });
-     if(grid.childElementCount){section.append(grid);messages.append(section);scroll()}
-   };
+  const showCartRecovery=async()=>{
+    try{
+      const response=await fetch(`${location.origin}/cart.js`,{credentials:'same-origin'});
+      if(!response.ok)return;
+      const cart=await response.json();
+      const items=(cart.items||[]).filter(item=>item.variant_id&&Number(item.quantity)>0).slice(0,20);
+      if(!items.length)return;
+      const wrapper=document.createElement('p');wrapper.className='lb-cart-recovery';wrapper.textContent=`Your cart is ready when you are (${items.length} ${items.length===1?'item':'items'}).`;
+      const button=document.createElement('button');button.type='button';button.textContent='Continue to checkout →';
+      button.addEventListener('click',async()=>{
+        button.disabled=true;button.textContent='Preparing checkout…';
+        try{
+          await setCartAttribution();
+          const checkout=await fetch(`${API}/api/storefront/checkout`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({shop:store,visitorId,conversationId,items:items.map(item=>({variantId:item.variant_id,quantity:item.quantity}))})});
+          const data=await checkout.json().catch(()=>({}));
+          if(!checkout.ok)throw new Error(data.error||'Unable to prepare checkout.');
+          location.assign(data.checkoutUrl);
+        }catch(error){button.disabled=false;button.textContent='Try checkout again';addMessage(error.message)}
+      });
+      wrapper.append(document.createElement('br'),button);messages.append(wrapper);scroll();
+    }catch{}
+  };
+  const makeCards=(products,label='')=>{
+    if(!products?.length)return;
+    if(label){const heading=document.createElement('p');heading.className='lb-product-heading';heading.textContent=label;messages.append(heading)}
+    const note=document.createElement('p');note.className='lb-recommendation-note';note.textContent='Picked from this store’s synced product catalog using your request and shopping context. Check the product page for the latest details.';messages.append(note);
+    const grid=document.createElement('div');grid.className='lb-product-grid';
+    products.slice(0,3).forEach(product=>{
+      const variants=product.variants||[];
+      if(!variants.length)return;
+      let selected=variants.find(variant=>variant.available!==false)||variants[0];
+      const card=document.createElement('article');card.className='lb-product-card';
+      if(product.image){const image=document.createElement('img');image.src=product.image;image.alt='';image.loading='lazy';card.append(image)}
+      const title=document.createElement('strong');title.textContent=product.title;card.append(title);
+      const detail=document.createElement('small');detail.className='lb-product-price';
+      const liveCheckTime=product.liveCheckedAt?new Date(product.liveCheckedAt).toLocaleTimeString():'';
+      const updateVariantStatus=()=>{detail.textContent=`${formatPrice(selected.price)} · ${selected.available===false?'Currently unavailable':'Available'}${liveCheckTime?` · Live checked ${liveCheckTime}`:''}${product.liveCheckFailed?' · Live check unavailable':''}`};
+      updateVariantStatus();card.append(detail);
+      const description=String(product.description||'').trim();if(description){const summary=document.createElement('p');summary.className='lb-product-description';summary.textContent=description.length>150?`${description.slice(0,147)}…`:description;card.append(summary)}
+      if(variants.length>1){const select=document.createElement('select');select.setAttribute('aria-label',`Choose a variant of ${product.title}`);variants.forEach((variant,index)=>{const option=document.createElement('option');option.value=String(index);option.textContent=`${variant.title} · ${formatPrice(variant.price)} · ${variant.available===false?'Unavailable':'Available'}`;select.append(option)});select.value=String(variants.indexOf(selected));select.addEventListener('change',()=>{selected=variants[Number(select.value)]||variants[0];updateVariantStatus();add.disabled=selected.available===false;buy.disabled=selected.available===false});card.append(select)}
+      const actions=document.createElement('div');actions.className='lb-product-actions';
+      const view=document.createElement('a');view.href=product.productUrl||'#';view.target='_blank';view.rel='noopener noreferrer';view.textContent='View product';view.addEventListener('click',()=>sendEvent('product_click',product.productId));actions.append(view);
+      const add=document.createElement('button');add.type='button';add.textContent='Add to cart';add.disabled=selected.available===false;add.addEventListener('click',async()=>{add.disabled=true;add.textContent='Adding…';try{await setCartAttribution();const response=await fetch(`${location.origin}/cart/add.js`,{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({items:[{id:Number(selected.id),quantity:1}]})});if(!response.ok)throw new Error('Unable to add this item to your cart.');sendEvent('add_to_cart',product.productId);add.textContent='Added ✓';addMessage(`${product.title} was added to your cart.`)}catch(error){add.disabled=false;add.textContent='Try adding again';addMessage(error.message)}});actions.append(add);
+      const buy=document.createElement('button');buy.type='button';buy.textContent='Checkout →';buy.disabled=selected.available===false;buy.addEventListener('click',async()=>{buy.disabled=true;buy.textContent='Opening checkout…';try{const response=await fetch(`${API}/api/storefront/checkout`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({shop:store,visitorId,conversationId,discountCode:activeDiscountCode,items:[{variantId:selected.id,quantity:1}]})});const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||'Unable to start checkout.');location.assign(data.checkoutUrl)}catch(error){buy.disabled=false;buy.textContent='Try checkout again';addMessage(error.message)}});actions.append(buy);card.append(actions);grid.append(card);
+    });
+    if(grid.childElementCount){messages.append(grid);scroll()}
+  };
   const applySettings=data=>{
     if(!data||settingsApplied)return;
     settingsApplied=true;
@@ -125,24 +143,8 @@
   };
   root.querySelector('.lb-quick-replies').addEventListener('click',event=>{const button=event.target.closest('button');if(!button)return;if(button.dataset.handoff){openHandoff();return}input.value=button.dataset.prompt||'';input.dataset.guidedDiscovery=button.dataset.guided||'';form.requestSubmit()});
   const showOrderHelp=()=>{
-    if(messages.querySelector('.lb-order-lookup'))return;
-    addMessage('I can look up delivery status securely. Enter the order number and the email address used at checkout.');
-    const lookup=document.createElement('form');lookup.className='lb-order-lookup';
-    const order=document.createElement('input');order.name='orderNumber';order.placeholder='Order number (for example, 1001)';order.autocomplete='off';order.required=true;order.setAttribute('aria-label','Order number');
-    const email=document.createElement('input');email.name='email';email.type='email';email.placeholder='Email used at checkout';email.autocomplete='email';email.required=true;email.setAttribute('aria-label','Email used at checkout');
-    const submit=document.createElement('button');submit.type='submit';submit.textContent='Check delivery status';
-    const status=document.createElement('small');status.setAttribute('role','status');lookup.append(order,email,submit,status);messages.append(lookup);scroll();
-    lookup.addEventListener('submit',async event=>{
-      event.preventDefault();submit.disabled=true;status.textContent='Looking up your order…';
-      try{
-        const response=await fetch(`${API}/api/storefront/order-status`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({shop:store,orderNumber:order.value,email:email.value})});
-        const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||'Unable to check this order.');
-        const item=data.order||{};status.textContent=`Order ${item.number||''}: ${item.status||'status unavailable'}${item.deliveryStatus?` · ${item.deliveryStatus}`:''}`;
-        (item.tracking||[]).forEach(track=>{if(!track.url)return;try{const url=new URL(track.url);if(url.protocol!=='https:')return;const link=document.createElement('a');link.href=url.href;link.target='_blank';link.rel='noopener noreferrer';link.className='lb-order-link';link.textContent=`Track ${track.company||'shipment'}${track.number?` · ${track.number}`:''} →`;messages.append(link)}catch{}});
-        if(item.statusUrl){try{const url=new URL(item.statusUrl);if(url.protocol==='https:'){const link=document.createElement('a');link.href=url.href;link.target='_blank';link.rel='noopener noreferrer';link.className='lb-order-link';link.textContent='Open Shopify order status →';messages.append(link)}}catch{}}
-        scroll();
-      }catch(error){status.textContent=error.message}finally{submit.disabled=false}
-    });
+    addMessage('I can’t access private order records in this chat. For secure tracking, use the order-status link in your Shopify confirmation or shipping email, or sign in to your store account.');
+    const link=document.createElement('a');link.href=`${location.origin}/account`;link.textContent='Open store account';link.target='_blank';link.rel='noopener noreferrer';link.className='lb-order-link';messages.append(link);scroll();
   };
   root.querySelector('.lb-lead-toggle').addEventListener('click',()=>{leadForm.hidden=!leadForm.hidden;if(!leadForm.hidden)leadForm.querySelector('[name="email"]').focus()});
   const formatCountdown=milliseconds=>{const total=Math.max(0,Math.ceil(milliseconds/1000));return[Math.floor(total/3600),Math.floor((total%3600)/60),total%60].map(value=>String(value).padStart(2,'0')).join(':')};
@@ -219,9 +221,9 @@
         return;
       }
       currency=data.currency||currency;activeDiscountCode=data.discountCode||activeDiscountCode;applySettings(data);addMessage(data.reply||'Tell me a little more about what you’re looking for.');
-             makeCards(data.products,'Picked for you','match');
-       makeCards(data.upsellProducts,'A little more to love','upsell');
-       makeCards(data.crossSellProducts||data.relatedProducts,'Complete the set','cross-sell');
+      makeCards(data.products,'Available matches');
+      const relatedLabel=/upgrade|better|premium|more powerful|higher.?end/i.test(message)?'A step-up to compare':/accessor|goes with|along with|add.?on|pair with|complement/i.test(message)?'Accessories that pair well':'Related options you may like';
+      makeCards(data.relatedProducts,relatedLabel);
     }catch{addMessage('I’m temporarily unavailable. Please try again shortly.')}finally{sendButton.textContent='➤';if(!locked){sendButton.disabled=false;input.disabled=false;input.focus()}}
   });
   leadForm.addEventListener('submit',async event=>{
@@ -232,6 +234,7 @@
   root.querySelector('.lb-launcher').onclick=()=>chat.classList.toggle('open');
   root.querySelector('.lb-close').onclick=()=>chat.classList.remove('open');
   root.querySelector('.lb-minimize').onclick=()=>chat.classList.remove('open');
+  showCartRecovery();
   refreshStatus();
   if(merchantId&&merchantSession)setInterval(refreshStatus,60000);
 })();
