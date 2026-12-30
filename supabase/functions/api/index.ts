@@ -349,7 +349,7 @@ const merchantUninstall = async (request: Request, env: Record<string, string>, 
 const merchantForStore = async (env: Record<string, string>, value: unknown) => {
   const suppliedShop = normalizeShop(value);
   if (!suppliedShop) return null;
-  const filters = new URLSearchParams({ select: "id,shop,email,settings,automation,shopify_access_token,shopify_connected,shopify_scopes,trial_status,trial_ends_at,trial_chat_usage,trial_chat_limit,billing_status,billing_plan,uninstall_requested_at", shop: `eq.${suppliedShop}` });
+  const filters = new URLSearchParams({ select: "id,shop,email,settings,automation,shopify_access_token,shopify_connected,shopify_scopes,trial_status,trial_plan,trial_ends_at,trial_chat_usage,trial_chat_limit,billing_status,billing_plan,uninstall_requested_at", shop: `eq.${suppliedShop}` });
   const [merchant] = await dbRequest(env, `merchants?${filters.toString()}`) || [];
   return merchant?.is_suspended === true ? null : merchant || null;
 };
@@ -539,10 +539,16 @@ const storefrontChat = async (request: Request, env: Record<string, string>) => 
       `Store catalog contains ${products.length} products from the connected Shopify catalog; relevant available products: ${JSON.stringify(candidates).slice(0, 11000)}`,
       `Shopper browsing context: ${JSON.stringify(context).slice(0, 1800)}. Store currency: ${currency}.`
     ].join("\n\n");
+    const plan = String(merchant.billing_plan || merchant.trial_plan || "").toLowerCase();
+    const model = plan === "starter" || plan === "growth"
+      ? "gpt-6-luna"
+      : plan === "premium"
+        ? "gpt-5.4-mini"
+        : env.OPENAI_MODEL || "gpt-5.4-mini";
     const aiResponse = await fetch("https://api.openai.com/v1/responses", {
       method: "POST",
       headers: { authorization: `Bearer ${env.OPENAI_API_KEY}`, "content-type": "application/json" },
-      body: JSON.stringify({ model: env.OPENAI_MODEL || "gpt-4o-mini", instructions, input, max_output_tokens: 350, store: false }),
+      body: JSON.stringify({ model, instructions, input, max_output_tokens: 350, store: false }),
       signal: AbortSignal.timeout(20_000)
     });
     const aiResult = await aiResponse.json().catch(() => ({}));
