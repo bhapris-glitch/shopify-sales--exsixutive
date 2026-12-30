@@ -32,6 +32,8 @@
 #lb-storefront-root .lb-lead-status{font-size:11px;color:#505950}
 #lb-storefront-root .lb-product-heading{margin:0 0 4px!important;padding:0!important;background:transparent!important;font-size:11px!important;font-weight:700}
 #lb-storefront-root .lb-recommendation-note{margin:0 0 8px!important;padding:0!important;background:transparent!important;color:#505950;font-size:10px!important}
+#lb-storefront-root .lb-cart-recovery{max-width:100%;background:#fff;border:1px solid #d8ddd8}
+#lb-storefront-root .lb-cart-recovery button{margin-top:7px;padding:8px 10px;border:0;border-radius:7px;background:var(--lb-accent);color:#111;font:inherit;font-size:11px;font-weight:700;cursor:pointer}
 #lb-storefront-root .lb-order-link{display:inline-block;margin:0 0 12px;padding:8px 10px;border-radius:7px;background:#fff;color:#172019;font-size:12px}
 #lb-storefront-root .lb-product-actions{grid-column:1/-1;display:flex;gap:7px}
 #lb-storefront-root .lb-product-actions a,#lb-storefront-root .lb-product-actions button{flex:1;display:grid;place-items:center;min-height:34px;padding:7px;border:0;border-radius:7px;background:var(--lb-accent);color:#111;text-decoration:none;text-align:center;font-size:10px;font-weight:700;cursor:pointer}
