@@ -1,0 +1,32 @@
+name: Process Shopify cart recovery
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: cart-recovery-processor
+  cancel-in-progress: false
+
+jobs:
+  process:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Process due consented recovery emails
+        env:
+          API_FUNCTION_URL: ${{ secrets.SUPABASE_API_FUNCTION_URL }}
+          CRON_SECRET: ${{ secrets.CART_RECOVERY_CRON_SECRET }}
+        run: |
+          node --input-type=module <<'NODE'
+          if (!process.env.API_FUNCTION_URL || !process.env.CRON_SECRET) {
+            throw new Error("Set SUPABASE_API_FUNCTION_URL and CART_RECOVERY_CRON_SECRET in GitHub Actions secrets.");
+          }
+          const response = await fetch(`${process.env.API_FUNCTION_URL.replace(/\/$/, "")}/internal/process-cart-recoveries`, {
+            method: "POST",
+            headers: { "x-cart-recovery-cron-secret": process.env.CRON_SECRET }
+          });
+          const result = await response.json().catch(() => ({}));
+          console.log(JSON.stringify(result));
+          if (!response.ok) throw new Error(`Cart recovery failed (${response.status}): ${result.error || "unknown error"}`);
+          NODE
