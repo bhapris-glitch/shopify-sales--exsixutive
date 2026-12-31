@@ -1,0 +1,34 @@
+name: Refresh merchant sales insights
+
+on:
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Refresh insights in batches
+        env:
+          API_FUNCTION_URL: ${{ secrets.SUPABASE_API_FUNCTION_URL }}
+          CRON_SECRET: ${{ secrets.SALES_INSIGHTS_CRON_SECRET }}
+        run: |
+          node --input-type=module <<'NODE'
+          if (!process.env.API_FUNCTION_URL || !process.env.CRON_SECRET) {
+            throw new Error("Set SUPABASE_API_FUNCTION_URL and SALES_INSIGHTS_CRON_SECRET in GitHub Actions secrets.");
+          }
+          const base = process.env.API_FUNCTION_URL.replace(/\/$/, "");
+          let offset = 0;
+          while (true) {
+            const response = await fetch(`${base}/internal/refresh-sales-insights?offset=${offset}`, {
+              method: "POST",
+              headers: { "x-insights-cron-secret": process.env.CRON_SECRET }
+            });
+            const result = await response.json().catch(() => ({}));
+            if (!response.ok) throw new Error(`Insights refresh failed (${response.status}): ${result.error || "unknown error"}`);
+            console.log(JSON.stringify(result));
+            if (!result.hasMore) break;
+            offset = result.nextOffset;
+          }
+          NODE
