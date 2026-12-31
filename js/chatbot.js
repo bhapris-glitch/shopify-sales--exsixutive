@@ -30,6 +30,8 @@
   let trialEndsAt=0;
   let countdownMessage=null;
   let countdownTimer=null;
+  let storefrontFeatures={};
+  let proactiveNudgeShown=false;
   const preferenceKey=`lbShopperPreferences_${key}_${conversationId}`;
   let shopperPreferences=[];
 
@@ -43,8 +45,8 @@
   };
   const getShopperContext=async()=>{
     const path=location.pathname.split('?')[0].slice(0,180);
-    const context={pagePath:path,pageTitle:String(document.querySelector('meta[property="og:title"]')?.content||document.title||'').slice(0,120),productTitle:/\/products\//i.test(path)?String(document.querySelector('meta[property="og:title"]')?.content||'').slice(0,120):'',collectionTitle:/\/collections\//i.test(path)?String(document.querySelector('meta[property="og:title"]')?.content||'').slice(0,120):'',cartItems:[],preferences:shopperPreferences};
-    try{const response=await fetch(`${location.origin}/cart.js`,{credentials:'same-origin'});if(response.ok){const cart=await response.json();context.cartItems=(cart.items||[]).slice(0,8).map(item=>({title:String(item.product_title||item.title||'').slice(0,100),quantity:Math.max(1,Number(item.quantity)||1)})).filter(item=>item.title)}}catch{}
+    const context={pagePath:path,pageTitle:String(document.querySelector('meta[property="og:title"]')?.content||document.title||'').slice(0,120),productTitle:/\/products\//i.test(path)?String(document.querySelector('meta[property="og:title"]')?.content||'').slice(0,120):'',collectionTitle:/\/collections\//i.test(path)?String(document.querySelector('meta[property="og:title"]')?.content||'').slice(0,120):'',cartItems:[],cartSubtotal:0,preferences:shopperPreferences};
+    try{const response=await fetch(`${location.origin}/cart.js`,{credentials:'same-origin'});if(response.ok){const cart=await response.json();context.cartSubtotal=Number(cart.total_price)||0;context.cartItems=(cart.items||[]).slice(0,8).map(item=>({title:String(item.product_title||item.title||'').slice(0,100),quantity:Math.max(1,Number(item.quantity)||1)})).filter(item=>item.title)}}catch{}
     return context;
   };
 
@@ -101,7 +103,9 @@
     if(grid.childElementCount){messages.append(grid);scroll()}
   };
   const applySettings=data=>{
-    if(!data||settingsApplied)return;
+    if(!data)return;
+    if(data.features)storefrontFeatures=data.features;
+    if(settingsApplied)return;
     settingsApplied=true;
     const s=data.settings||{};
     whatsappNumber=String(s.whatsappNumber||'').replace(/\D/g,'');
@@ -143,8 +147,14 @@
   };
   root.querySelector('.lb-quick-replies').addEventListener('click',event=>{const button=event.target.closest('button');if(!button)return;if(button.dataset.handoff){openHandoff();return}input.value=button.dataset.prompt||'';input.dataset.guidedDiscovery=button.dataset.guided||'';form.requestSubmit()});
   const showOrderHelp=()=>{
-    addMessage('I can’t access private order records in this chat. For secure tracking, use the order-status link in your Shopify confirmation or shipping email, or sign in to your store account.');
-    const link=document.createElement('a');link.href=`${location.origin}/account`;link.textContent='Open store account';link.target='_blank';link.rel='noopener noreferrer';link.className='lb-order-link';messages.append(link);scroll();
+    const wrapper=document.createElement('div');wrapper.className='lb-order-lookup';
+    const note=document.createElement('p');note.textContent='Enter the order number and the email used at checkout. Your details are checked securely against Shopify and are not saved in this chat.';wrapper.append(note);
+    const lookup=document.createElement('form');lookup.className='lb-order-form';
+    const order=document.createElement('input');order.name='orderNumber';order.required=true;order.placeholder='Order number';order.setAttribute('aria-label','Order number');
+    const email=document.createElement('input');email.name='email';email.type='email';email.required=true;email.placeholder='Checkout email';email.setAttribute('aria-label','Email used at checkout');
+    const submit=document.createElement('button');submit.type='submit';submit.textContent='Find my order';
+    const status=document.createElement('small');status.setAttribute('role','status');lookup.append(order,email,submit,status);wrapper.append(lookup);messages.append(wrapper);scroll();
+    lookup.addEventListener('submit',async event=>{event.preventDefault();submit.disabled=true;status.textContent='Looking up your order…';try{const response=await fetch(`${API}/api/storefront/order-lookup`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({shop:store,orderNumber:order.value,email:email.value})});const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||'Order lookup failed.');const result=document.createElement('p');result.className='lb-order-result';result.textContent=`Order ${data.orderNumber}: ${String(data.fulfillmentStatus||'').replaceAll('_',' ').toLowerCase()}.`;wrapper.append(result);for(const item of data.tracking||[]){if(!item.url)continue;const link=document.createElement('a');link.className='lb-order-link';link.href=item.url;link.target='_blank';link.rel='noopener noreferrer';link.textContent=`${item.company?`${item.company} `:''}${item.number||'Track shipment'} →`;wrapper.append(link)}if(data.statusUrl){const link=document.createElement('a');link.className='lb-order-link';link.href=data.statusUrl;link.target='_blank';link.rel='noopener noreferrer';link.textContent='Open secure order status →';wrapper.append(link)}status.textContent='';lookup.reset()}catch(error){status.textContent=error.message}finally{submit.disabled=false}scroll()});
   };
   root.querySelector('.lb-lead-toggle').addEventListener('click',()=>{leadForm.hidden=!leadForm.hidden;if(!leadForm.hidden)leadForm.querySelector('[name="email"]').focus()});
   const formatCountdown=milliseconds=>{const total=Math.max(0,Math.ceil(milliseconds/1000));return[Math.floor(total/3600),Math.floor((total%3600)/60),total%60].map(value=>String(value).padStart(2,'0')).join(':')};
@@ -230,7 +240,9 @@
     event.preventDefault();const status=leadForm.querySelector('.lb-lead-status');const submit=leadForm.querySelector('button[type="submit"]');submit.disabled=true;status.textContent='Sending…';
     try{const response=await fetch(`${API}/api/storefront/lead`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({shop:store,visitorId,conversationId,name:leadForm.elements.name.value,email:leadForm.elements.email.value,consent:leadForm.elements.consent.checked})});const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||'Unable to send your request.');status.textContent=data.message||'Thanks. The store can follow up with you.';leadForm.reset()}catch(error){status.textContent=error.message}finally{submit.disabled=false}
   });
-  fetch(`${API}/api/storefront/config?shop=${encodeURIComponent(store)}`).then(response=>response.ok?response.json():null).then(data=>{if(data){currency=data.currency||currency;applySettings(data)}}).catch(()=>{});
+  const triggerProactiveNudge=(text,variant='')=>{if(proactiveNudgeShown)return;proactiveNudgeShown=true;const message=addMessage(text);message.classList.add('lb-proactive-nudge');chat.classList.add('open');if(variant)sendEvent('nudge_impression',variant);message.addEventListener('click',()=>{if(variant)sendEvent('nudge_click',variant);input.focus()},{once:true})};
+  const setupProactiveNudges=()=>{if(!storefrontFeatures.proactiveNudges)return;const returningKey=`lbReturning_${key}`;const returning=localStorage.getItem(returningKey)==='1';localStorage.setItem(returningKey,'1');const isProduct=/\/products\//i.test(location.pathname);const variant=storefrontFeatures.nudgeAbTesting?(localStorage.getItem(`lbNudgeVariant_${key}`)||(()=>{const value=Math.random()<.5?'a':'b';localStorage.setItem(`lbNudgeVariant_${key}`,value);return value})()):'';if(returning&&storefrontFeatures.nudgeTriggers==='unlimited'){const title=document.querySelector('meta[property="og:title"]')?.content||'';triggerProactiveNudge(variant==='b'&&storefrontFeatures.nudgeAbTesting?'Welcome back! Need a hand finding the right fit?':`Welcome back! Still thinking about${title?` ${title}`:' something from the store'}?`,variant);return}if(isProduct){const timer=setTimeout(()=>{if(!document.hidden&&!chat.classList.contains('open'))triggerProactiveNudge(variant==='b'&&storefrontFeatures.nudgeAbTesting?'Comparing options? I can help you pick the right one.':'Comparing sizes or wondering how it fits? I can help!',variant)},20000);document.addEventListener('visibilitychange',()=>{if(document.hidden)clearTimeout(timer)},{once:true})}};
+  fetch(`${API}/api/storefront/config?shop=${encodeURIComponent(store)}`).then(response=>response.ok?response.json():null).then(data=>{if(data){currency=data.currency||currency;applySettings(data);setupProactiveNudges()}}).catch(()=>{});
   root.querySelector('.lb-launcher').onclick=()=>chat.classList.toggle('open');
   root.querySelector('.lb-close').onclick=()=>chat.classList.remove('open');
   root.querySelector('.lb-minimize').onclick=()=>chat.classList.remove('open');
