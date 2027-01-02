@@ -13,6 +13,9 @@ export default {
       return json({
         VITE_PADDLE_ENV: String(env.VITE_PADDLE_ENV || env.NEXT_PUBLIC_PADDLE_ENV || ""),
         VITE_PADDLE_CLIENT_TOKEN: String(env.VITE_PADDLE_CLIENT_TOKEN || env.NEXT_PUBLIC_PADDLE_CLIENT_TOKEN || ""),
+        PADDLE_PRICE_STARTER: String(env.PADDLE_PRICE_STARTER || ""),
+        PADDLE_PRICE_GROWTH: String(env.PADDLE_PRICE_GROWTH || ""),
+        PADDLE_PRICE_PREMIUM: String(env.PADDLE_PRICE_PREMIUM || ""),
       });
     }
 
