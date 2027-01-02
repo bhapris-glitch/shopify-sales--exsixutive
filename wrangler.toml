@@ -5,7 +5,7 @@ compatibility_date = "2025-03-01"
 [assets]
 directory = "."
 binding = "ASSETS"
-run_worker_first = ["/api/*"]
+run_worker_first = ["/api/*", "/public-config.json"]
 
 [vars]
 SUPABASE_URL = "https://wlozcentqaqypuljxhnw.supabase.co"
