@@ -38,8 +38,9 @@ const form=document.getElementById('installForm');
 if(form) form.addEventListener('submit',async event=>{
   event.preventDefault();
   const status=document.getElementById('installStatus');
-  const shop=document.getElementById('shopUrl').value.trim();
-  const email=document.getElementById('workEmail')?.value.trim()||'';
+     const shop=document.getElementById('shopUrl').value.trim();
+   const email=document.getElementById('workEmail')?.value.trim()||'';
+   if(shop) localStorage.setItem('lbLoginShop',shop);
   status.textContent=selectedPlan?'Opening secure Paddle Checkout…':'Preparing your secure installation…';
   try{
     const endpoint=selectedPlan?'/api/checkout':'/api/install';
@@ -107,8 +108,9 @@ loginForm?.addEventListener('submit',async event=>{
     if(!response.ok)throw new Error(data.error||'Unable to verify the code.');
     if(data.merchantId)localStorage.setItem('lbMerchantId',data.merchantId);
     if(data.session)localStorage.setItem('lbMerchantSession',data.session);
-    localStorage.setItem('lbLoginEmail',email);
-    window.location.assign(`dashboard.html?merchantId=${encodeURIComponent(data.merchantId)}`);
+         localStorage.setItem('lbLoginEmail',email);
+     localStorage.setItem('lbLoginShop',shop);
+     window.location.assign(`dashboard.html?merchantId=${encodeURIComponent(data.merchantId)}`);
   }catch(error){status.textContent=error.message;}
 });
 resendLoginCode?.addEventListener('click',requestLoginCode);
