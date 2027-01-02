@@ -9,6 +9,13 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
 
+    if (url.pathname === "/public-config.json" && request.method === "GET") {
+      return json({
+        VITE_PADDLE_ENV: String(env.VITE_PADDLE_ENV || env.NEXT_PUBLIC_PADDLE_ENV || ""),
+        VITE_PADDLE_CLIENT_TOKEN: String(env.VITE_PADDLE_CLIENT_TOKEN || env.NEXT_PUBLIC_PADDLE_CLIENT_TOKEN || ""),
+      });
+    }
+
     if (url.pathname.startsWith("/api/")) {
       const supabaseUrl = String(env.SUPABASE_URL || "").trim();
       const supabaseKey = String(env.SUPABASE_ANON_KEY || "").trim();
