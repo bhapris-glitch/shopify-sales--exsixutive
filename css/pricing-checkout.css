@@ -1,0 +1,11 @@
+.paddle-pricing-grid{grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch}
+.paddle-price-card{display:flex;flex-direction:column;min-width:0}
+.paddle-price-card h2{font-size:25px;margin:0}
+.paddle-price-card .price{min-height:68px;overflow-wrap:anywhere}
+.paddle-price-card ul{flex:1;min-height:0}
+.paddle-price-card .subscribe-button{margin-top:auto}
+.paddle-price-card .tier-status{min-height:1.4em;margin:10px 0 0;text-align:center;color:#a33;font-size:12px}
+.pricing-notice{min-height:1.5em;margin:16px auto 0!important;font-size:13px}
+.pricing-notice[data-state="error"]{color:#a33}
+.pricing-footnote{max-width:760px;margin:28px auto 0;text-align:center;color:var(--muted);font-size:12px}
+@media(max-width:800px){.paddle-pricing-grid{grid-template-columns:1fr}.paddle-price-card{width:100%;max-width:560px;margin:auto}}
