@@ -8,10 +8,11 @@ binding = "ASSETS"
 run_worker_first = ["/api/*", "/public-config.json"]
 
 [vars]
-SUPABASE_URL = "https://wlozcentqaqypuljxhnw.supabase.co"
-SUPABASE_ANON_KEY = "sb_publishable_Jw9METPITrlUyGDXzQ7Otg_vOGfNSWS"
-VITE_PADDLE_ENV = "sandbox"
-VITE_PADDLE_CLIENT_TOKEN = "test_66b04b990ebf283d70d1f47a495"
 PADDLE_PRICE_GROWTH = "pri_01mb6sywbw7959jenxbf8995rp"
 PADDLE_PRICE_PREMIUM = "pri_01mb6t0mwmk57xn24w6xy1ss1v"
 PADDLE_PRICE_STARTER = "pri_01mb6srhvcsvgqp2ckmg8t8frs"
+PRODUCT_ID = "pro_01mb6s9czwsgvn457h94ben4vq"
+SUPABASE_ANON_KEY = "sb_publishable_Jw9METPITrlUyGDXzQ7Otg_vOGfNSWS"
+SUPABASE_URL = "https://wlozcentqaqypuljxhnw.supabase.co"
+VITE_PADDLE_CLIENT_TOKEN = "test_66b04b990ebf283d70d1f47a495"
+VITE_PADDLE_ENV = "sandbox"
