@@ -12,12 +12,9 @@ SUPABASE_URL = "https://wlozcentqaqypuljxhnw.supabase.co"
 SUPABASE_ANON_KEY = "sb_publishable_Jw9METPITrlUyGDXzQ7Otg_vOGfNSWS"
 VITE_PADDLE_ENV = "sandbox"
 VITE_PADDLE_CLIENT_TOKEN = ""
-{
-  // ...
-  "vars": {
-    "PADDLE_PRICE_GROWTH": "pri_01mb6sywbw7959jenxbf8995rp",
-    "PADDLE_PRICE_PREMIUM": "pri_01mb6t0mwmk57xn24w6xy1ss1v",
-    "PADDLE_PRICE_STARTER": "pri_01mb6srhvcsvgqp2ckmg8t8frs"
-  },
-  // ...
-}
+# ...
+[vars]
+PADDLE_PRICE_GROWTH = "pri_01mb6sywbw7959jenxbf8995rp"
+PADDLE_PRICE_PREMIUM = "pri_01mb6t0mwmk57xn24w6xy1ss1v"
+PADDLE_PRICE_STARTER = "pri_01mb6srhvcsvgqp2ckmg8t8frs"
+# ...
