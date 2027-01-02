@@ -10,3 +10,5 @@ run_worker_first = ["/api/*"]
 [vars]
 SUPABASE_URL = "https://wlozcentqaqypuljxhnw.supabase.co"
 SUPABASE_ANON_KEY = "sb_publishable_Jw9METPITrlUyGDXzQ7Otg_vOGfNSWS"
+VITE_PADDLE_ENV = "sandbox"
+VITE_PADDLE_CLIENT_TOKEN = ""
